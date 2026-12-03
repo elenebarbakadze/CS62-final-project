@@ -118,7 +118,72 @@ public class Scheduler {
                 }
             }
         }
+        
+        // takes the best "howMany" slots from the heap
+        ArrayList<TimeSlot> best = new ArrayList<TimeSlot>();
+        while (heap.size() > 1 && best.size() < howMany) {
+            best.add(extractMin(heap));
+        }
+        return best;
+    }
 
-  //TODO: Takes the best slots from the heap, checks if everyone in the group is 
-  //free the entire time, scores the slots, checks who is free for the user, 
-  //returns the best slot, and test
+    // checks if everyone in the group is free from start to end.
+    private boolean everyoneFree(ArrayList<String> group, LocalDateTime start, LocalDateTime end,
+                                 boolean softIsBusy) {
+        for (int i = 0; i < group.size(); i++) {
+            Person p = people.get(group.get(i));
+            //skips the names with no calendar or
+            //checks if the other person is busy
+            if (p != null && !p.isFree(start, end, softIsBusy)) {
+                return false;
+            }
+        }
+        return true;
+
+    }
+
+    // scores each slot with higher being better based on rules below
+    // arbitrary rules TODO: make more specific
+    private int score(TimeSlot slot) {
+        int score = 0;
+        // easier to hangout in the evening because no classes
+        // 6pm or later is scored better
+        int endHour = slot.getEnd().getHour();
+        if (endHour >= 18 || endHour == 0) {
+            score += 10;
+        }
+        // weekends work better for people because no classes
+        // each day of the week gets a corresponding number to note sat and sun
+        int day = slot.getStart().getDayOfWeek().getValue();
+        if (day == 6 || day == 7) {
+            score += 5;
+        }
+        return score;
+    }
+
+    /**
+     * Lists everyone, except for the user itself, who is free for the 
+     * entire duration.
+     *
+     * TODO: use the friend graph (BFS) to only check friends and
+     * friends of friends, and rank closer friends first.
+     *
+     * @param me the person asking (not included)
+     * @param start start of the window
+     * @param end end of the window
+     * @param softIsBusy true if soft commitments should count as busy
+     * @return names of the people who are free
+     */
+    public ArrayList<String> whoIsFree(String me, LocalDateTime start, LocalDateTime end,
+                                       boolean softIsBusy) {
+        ArrayList<String> free = new ArrayList<String>();
+        for (int i = 0; i < names.size(); i++) {
+            String name = names.get(i);
+            if (!name.equals(me) && people.get(name).isFree(start, end, softIsBusy)) {
+                free.add(name);
+            }
+        }
+        return free;
+    }
+}
+  //TODO: finish heap and test
