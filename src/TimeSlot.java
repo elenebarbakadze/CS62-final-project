@@ -73,4 +73,6 @@ public class Slot implements Comparable<Slot> {
     public String toString() {
         return start + " to " + end + " (score " + score + ")";
     }
+
+    // then test
 }

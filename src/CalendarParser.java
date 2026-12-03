@@ -153,7 +153,7 @@ public class CalendarParser {
         String t = title.toLowerCase();
         // titles with these keywords are movable
         // other events default to hard commitments.
-        String[] soft = {"gym", "workout", "lunch", "dinner", "breakfast", "coffee", "study", "hang"};
+        String[] soft = {"gym", "workout", "lunch", "dinner", "breakfast", "coffee", "study", "hang", "nap"};
         for (String word : soft) {
             if (t.contains(word)) return Event.Type.SOFT;
         }
