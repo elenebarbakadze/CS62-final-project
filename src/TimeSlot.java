@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
  * and puts them in a priority queue to find the best one.
  * @author Elene and Ellie
  */
-public class Slot implements Comparable<Slot> {
+public class TimeSlot implements Comparable<TimeSlot> {
 
     /** When the free time starts */
     private final LocalDateTime start;
@@ -21,7 +21,7 @@ public class Slot implements Comparable<Slot> {
      * @param start when the free time starts
      * @param end when the free time ends
      */
-    public Slot(LocalDateTime start, LocalDateTime end) {
+    public TimeSlot(LocalDateTime start, LocalDateTime end) {
         this.start = start;
         this.end = end;
         this.score = 0;
@@ -60,7 +60,7 @@ public class Slot implements Comparable<Slot> {
      * Since priority queue's extractMin returns the smallest item,
      * a higher score counts as "smaller".
      */
-    public int compareTo(Slot other) {
+    public int compareTo(TimeSlot other) {
         if (score > other.score) {
             return -1;
         } else if (score < other.score) {

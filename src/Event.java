@@ -60,7 +60,7 @@ public class Event implements Comparable<Event> {
         return location; 
     }
 
-    //comparator ordering events by the start time for mergesort
+    //comparable ordering events by the start time for mergesort
     public int compareTo(Event other) {
         return start.compareTo(other.start);
     }
