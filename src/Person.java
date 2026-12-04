@@ -175,24 +175,8 @@ public class Person {
         return isFree(start, end, false) && !isFree(start, end, true);
     }
 
-    // returns all the busy blacks that overlap in order 
-    // Scheduler then uses this for group scheduling
-    public ArrayList<Event> getBusyBlocks(LocalDateTime from, LocalDateTime to, boolean softIsBusy) {
-        ArrayList<Event> blocks = getBlocks(softIsBusy);
-        ArrayList<Event> result = new ArrayList<Event>();
-        for (int i = 0; i < blocks.size(); i++) {
-            Event b = blocks.get(i);
-            // checks for overlaps
-            if (b.getStart().isBefore(to) && b.getEnd().isAfter(from)) {
-                result.add(b);
-            }
-        }
-        return result;
-    }
-
     // sorts events via mergesort by start time with compareTo
-    //also used by Scheduler
-    public static ArrayList<Event> sortByStart(ArrayList<Event> list) {
+    private static ArrayList<Event> sortByStart(ArrayList<Event> list) {
         if (list.size() <= 1) {
             return list;
         }
