@@ -118,7 +118,7 @@ public class Scheduler {
                 }
             }
         }
-        
+
         // takes the best "howMany" slots from the heap
         ArrayList<TimeSlot> best = new ArrayList<TimeSlot>();
         while (heap.size() > 1 && best.size() < howMany) {
@@ -185,5 +185,89 @@ public class Scheduler {
         }
         return free;
     }
+
+    // adds a slot at the end
+    private void heapAdd(ArrayList<TimeSlot> heap, TimeSlot val) {
+        heap.add(val);
+        swim(heap, heap.size() - 1);
+    }
+
+    // removes and returns the best slot
+    private TimeSlot extractMin(ArrayList<TimeSlot> heap) {
+        //best value is at root
+        TimeSlot min = heap.get(1);
+        heap.set(1, heap.get(heap.size() - 1));
+        heap.remove(heap.size() - 1);
+        if (heap.size() > 1) {
+            sink(heap, 1);
+        }
+        return min;
+    }
+
+    // moves value at i up if smaller than parent
+    private void swim(ArrayList<TimeSlot> heap, int i) {
+        if (i > 1) {
+            int parent = i / 2;
+            if (heap.get(i).compareTo(heap.get(parent)) < 0) {
+                swap(heap, i, parent);
+                swim(heap, parent);
+            }
+        }
+    }
+
+    // moves value at i down if child is bigger
+    private void sink(ArrayList<TimeSlot> heap, int i) {
+        int left = 2 * i;
+        int right = 2 * i + 1;
+        // find smallest i
+        int smallest = i;
+        if (left < heap.size() && heap.get(left).compareTo(heap.get(smallest)) < 0) {
+            smallest = left;
+        }
+        if (right < heap.size() && heap.get(right).compareTo(heap.get(smallest)) < 0) {
+            smallest = right;
+        }
+        // if child is smaller, swap and keep going down
+        if (smallest != i) {
+            swap(heap, i, smallest);
+            sink(heap, smallest);
+        }
+    }
+
+    private void swap(ArrayList<TimeSlot> heap, int f, int s) {
+        TimeSlot temp = heap.get(f);
+        heap.set(f, heap.get(s));
+        heap.set(s, temp);
+    }
+
+    //testing
+    
+    //makes a time in december to test
+    private static LocalDateTime at(int day, int hour, int minute) {
+        return LocalDateTime.of(2026, 12, day, hour, minute);
+    }
+    public static void main(String[] args) {
+        Scheduler s = new Scheduler();
+        // Dec 1
+        // Elene has lecture 1:15-2:30 and gym 5-6 which is soft
+        // Ellie works 10-1 and 6-9
+        // Sam has lab 12-5
+        Person elene = s.getOrCreatePerson("Elene");
+        elene.addEvent(new Event("Elene", "Lecture", at(1, 13, 15), at(1, 14, 30), Event.Type.HARD, false, ""));
+        elene.addEvent(new Event("Elene", "Gym", at(1, 17, 0), at(1, 18, 0), Event.Type.SOFT, false, ""));
+        Person ellie = s.getOrCreatePerson("Ellie");
+        ellie.addEvent(new Event("Ellie", "Work", at(1, 10, 0), at(1, 13, 0), Event.Type.HARD, false, ""));
+        ellie.addEvent(new Event("Ellie", "Work", at(1, 18, 0), at(1, 21, 0), Event.Type.HARD, false, ""));
+        s.getOrCreatePerson("Sam").addEvent(new Event("Sam", "Lab", at(1, 12, 0), at(1, 17, 0), Event.Type.HARD, false, ""));
+
+        // group search
+        ArrayList<String> group = new ArrayList<String>();
+        group.add("Elene");
+        group.add("Ellie");
+        System.out.println(s.findGroupSlots(group, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 2), 120, 10, 23, false, 3));
+        System.out.println("(expect Dec 1 9-11pm, Dec 2 4-6pm, Dec 2 6-8pm)");
+
+        // who's free with Elene on Dec 1, 3-4pm
+        System.out.println("Free Dec 1 3-4pm: " + s.whoIsFree("Elene", at(1, 15, 0), at(1, 16, 0), false) + " (expect [Ellie])");
+    }
 }
-  //TODO: finish heap and test
