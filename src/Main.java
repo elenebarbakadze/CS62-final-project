@@ -57,17 +57,19 @@ public class Main {
         System.out.println("How many meeting suggestions would you like?");
         int howMany = Integer.parseInt(scanner.nextLine());
 
-        //load each persons calendar file
+        // load each person's calendar files and one person can have several calendars (like school + personal)
         for (String person : participants) {
-            System.out.println("Enter the calendar file path for " + person + ":");
-            String filename = scanner.nextLine();
+            System.out.println("How many calendar files for " + person + "?");
+            int numFiles = Integer.parseInt(scanner.nextLine());
 
-            File file = new File(filename);
-
-            try {
-                scheduler.loadPerson(person, file, from, to);
-            } catch (IOException e) {
-                System.out.println("Could not load calendar for " + person);
+            for (int f = 0; f < numFiles; f++) {
+                System.out.println("Enter calendar file " + (f + 1) + " for " + person + ":");
+                String filename = scanner.nextLine();
+                try {
+                    scheduler.loadPerson(person, new File(filename), from, to);
+                } catch (IOException e) {
+                    System.out.println("Could not load " + filename);
+                }
             }
         }
        

@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /** 
@@ -27,7 +28,7 @@ public class CalendarParser {
      */
     public List<Event> parse(File file, String ownerName, LocalDate from, LocalDate to)
     throws IOException {
-        // include the entire final day by ending at midnight on the following day.
+        // include the entire final day by ending at midnight the next day
         LocalDateTime rangeStart = from.atStartOfDay();
         LocalDateTime rangeEnd = to.plusDays(1).atStartOfDay();
         List<Event> events = new ArrayList<>();
@@ -37,18 +38,17 @@ public class CalendarParser {
         //read the file
         for (String line : Files.readAllLines(file.toPath())) {
             if (line.startsWith("BEGIN:VEVENT")) {
-                // Start of the events are marked by BEGIN:VEVENT
-                // create an empty list to start logging data
+                // start of the events marked by BEGIN:VEVENT
+                // create empty list to start logging data
                 eventLines = new ArrayList<>();
             } else if (line.startsWith("END:VEVENT")) {
-                // The end is marked by END:VEVENT
-                // Once the code reaches the end, it creates an Event object
-                Event e = buildEvent(eventLines, ownerName, rangeStart, rangeEnd);
-                
-                // in case the event is null, it won't do anything
-                // any other time it will add the event to the list
-                if (e != null) {
-                    events.add(e);}   
+                // end is marked by END:VEVENT
+                // when it reaches the end, creates an Event object
+                // a repeating event can be split into many events
+                List<Event> built = buildEvents(eventLines, ownerName, rangeStart, rangeEnd);
+                for (Event e : built) {
+                    events.add(e);
+                }
                 //clears eventLines 
                 eventLines = null;
 
@@ -60,20 +60,25 @@ public class CalendarParser {
         return events;
     }
 
-    /** Builds one Event from the lines between BEGIN:VEVENT and END:VEVENT. */
-    private Event buildEvent(List<String> lines, String owner,
-                             LocalDateTime rangeStart, LocalDateTime rangeEnd) {
+    /**
+     * Builds the Events between BEGIN:VEVENT and END:VEVENT.
+     * weekly and daily repeats become one Event per occurence in the date range
+     * everything else in the range is one Event
+     */
+    private List<Event> buildEvents(List<String> lines, String owner,
+                                    LocalDateTime rangeStart, LocalDateTime rangeEnd) {
+        List<Event> result = new ArrayList<>();
         try {
             //parse the start time, marked by DTSTART
             String startText = getValue(lines, "DTSTART");
-            //if the startText is empty, return null and stop the method
+            //if  startText is empty, return the empty list and stop
             if (startText == null){
-                return null;}
-            //parse the endtime, marked by DTEND
+                return result;}
+            //parse the endtime (DTEND)
             String endText = getValue(lines, "DTEND");
-            //parse the title, marked by SUMMARY
+            //parse the title (SUMMARY)
             String title = getValue(lines, "SUMMARY");
-            //parse the location, marked by LOCATION
+            //parse the location (LOCATION)
             String location = getValue(lines, "LOCATION");
             
             if (title == null){
@@ -83,8 +88,8 @@ public class CalendarParser {
             if (location == null){
                 location = "";
             }
-            //parse if the event is reccuring, marked by RRULE
-            //is null if not
+            //parse if the event is reccuring (RRULE)
+            // null if not
             String recurrenceRule = getValue(lines, "RRULE");
             boolean repeating;
             if (recurrenceRule != null) {
@@ -107,16 +112,92 @@ public class CalendarParser {
                 end = start;
             }
 
-            // ignore events that do not overlap the requested date range.
-            if (!end.isAfter(rangeStart) || !start.isBefore(rangeEnd)) {
-                return null;}
-            
-            return new Event(owner, title, start, end, classify(title), repeating, location);
+            Event.Type type = classify(title);
+
+            // only weekly and daily repeats get copied
+            boolean weekly = repeating && recurrenceRule.contains("FREQ=WEEKLY");
+            boolean daily = repeating && recurrenceRule.contains("FREQ=DAILY");
+
+            if (!weekly && !daily) {
+                // not a weekly/daily repeat so add it once if it's inside the date range
+                if (end.isAfter(rangeStart) && start.isBefore(rangeEnd)) {
+                    result.add(new Event(owner, title, start, end, type, repeating, location));
+                }
+                return result;
+            }
+
+            // which days it happens on
+            String[] dayCodes = {"MO", "TU", "WE", "TH", "FR", "SA", "SU"};
+            String byDay = getRulePart(recurrenceRule, "BYDAY");
+            if (daily) {
+                // daily means every day
+                byDay = "MO,TU,WE,TH,FR,SA,SU";
+            } else if (byDay == null) {
+                // weekly with no without byday means the same weekday as the first one
+                byDay = dayCodes[start.getDayOfWeek().getValue() - 1];
+            }
+
+            // when the repeats stop (UNTIL)
+            LocalDateTime until = rangeEnd;
+            String untilText = getRulePart(recurrenceRule, "UNTIL");
+            if (untilText != null) {
+                until = parseTime(untilText);
+            }
+
+            // count: how many times it happens in total (-1 is no limit)
+            int maxCount = -1;
+            String countText = getRulePart(recurrenceRule, "COUNT");
+            if (countText != null) {
+                maxCount = Integer.parseInt(countText);
+            }
+            int count = 0;
+
+            // go forward one day at a time from the first date
+            int daysLater = 0;
+            LocalDateTime copyStart = start;
+            while (copyStart.isBefore(rangeEnd) && !copyStart.isAfter(until)
+                   && (maxCount == -1 || count < maxCount)) {
+                // the code for this day (ex: MO, monday = 1))
+                String todayCode = dayCodes[copyStart.getDayOfWeek().getValue() - 1];
+
+                if (byDay.contains(todayCode)) {
+                    // this counts as one of the repeats, even if it's before the date range
+                    count++;
+                    LocalDateTime copyEnd = end.plusDays(daysLater);
+                    // only keep copies inside the date range
+                    if (copyEnd.isAfter(rangeStart)) {
+                        result.add(new Event(owner, title, copyStart, copyEnd, type, true, location));
+                    }
+                }
+
+                daysLater++;
+                copyStart = start.plusDays(daysLater);
+            }
+            return result;
 
         } catch (Exception e) {
-            // skip entries whose date or time values cannot be parsed.
+            //skip entries with date or time values that can't be parsed.
+            return result;
+        }
+    }
+
+    /**
+     * Finds one part of a repeat rule.
+     * Returns null if that part isn't in the rule.
+     */
+    private String getRulePart(String rule, String name) {
+        int i = rule.indexOf(name + "=");
+        if (i == -1) {
             return null;
         }
+        // everything after "NAME="
+        String rest = rule.substring(i + name.length() + 1);
+        // stop at the next ';' if there is one
+        int semicolon = rest.indexOf(';');
+        if (semicolon == -1) {
+            return rest;
+        }
+        return rest.substring(0, semicolon);
     }
 
     /** Finds the line starting with the given name and returns its value */
@@ -124,7 +205,7 @@ public class CalendarParser {
         for (String line : lines) {
         
             if (line.startsWith(name + ":") || line.startsWith(name + ";")) {
-                //return the value starting after ":" without the whitespace
+                //return the value starting after ":"
                 return line.substring(line.indexOf(':') + 1).trim();
             }
         }
@@ -133,14 +214,14 @@ public class CalendarParser {
 
     /** Converts .ics time text into a LocalDateTime */
     private LocalDateTime parseTime(String text) {
-        // A date without a time (only 8 numbers) represents an all-day event beginning at midnight
+        // A date without a time means it's an all-day event
         if (text.length() == 8) {
             return LocalDate.parse(text, DateTimeFormatter.ofPattern("yyyyMMdd")).atStartOfDay();
         }
         DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
         if (text.endsWith("Z")) {
             // Z marks UTC
-            // convert that time to the computer's local time zone.
+            // convert that time to the computer's local time zone
             LocalDateTime utc = LocalDateTime.parse(text.substring(0, text.length() - 1), format);
             return utc.atZone(ZoneOffset.UTC).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         }
@@ -152,7 +233,7 @@ public class CalendarParser {
         //lowercase all titles
         String t = title.toLowerCase();
         // titles with these keywords are movable
-        // other events default to hard commitments.
+        // other events default as hard commitments
         String[] soft = {"gym", "workout", "lunch", "dinner", "breakfast", "coffee", "study", "hang", "nap"};
         for (String word : soft) {
             if (t.contains(word)) return Event.Type.SOFT;
@@ -160,15 +241,15 @@ public class CalendarParser {
         return Event.Type.HARD;
     }
 
-    /** a test code to make sure everything works properly */
+    // test
     public static void main(String[] args) throws Exception {
         CalendarParser parser = new CalendarParser();
-        // Parse the calendar over the selected date range.
+        // parse the calendar over the selected date range
         List<Event> events = parser.parse(
-                new File("/Users/macbook/Desktop/data/elene.ics"), "Elene",
-                LocalDate.of(2026, 1, 10), LocalDate.of(2026, 3, 10));
+                new File("src/TestEllie.ics"), "Ellie",
+                LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 13));
 
-        // Print each event, followed by the total number found.
+        // print each event and then the total number found
         for (Event e : events) {
             System.out.println(e.getTitle() + " | " + e.getStart() + " - " + e.getEnd()
                     + " | " + e.getType());
