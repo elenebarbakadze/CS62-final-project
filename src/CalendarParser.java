@@ -255,5 +255,5 @@ public class CalendarParser {
                     + " | " + e.getType());
         }
         System.out.println(events.size() + " events found");
-    }
+    } 
 }

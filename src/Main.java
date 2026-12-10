@@ -85,6 +85,14 @@ public class Main {
             howMany
         );
 
+        //if no time works for everyone
+        if (slots.size() == 0) {
+            System.out.println("No times work for everyone. Try a longer date range, "
+                    + "a shorter meeting, or a wider range of hours.");
+            scanner.close();
+            return;
+        }
+
         // Create proposal
         Proposal proposal =
             new Proposal("Group Meeting", participants, slots);
