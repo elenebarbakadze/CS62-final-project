@@ -1,7 +1,7 @@
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//CS062 sample//EN
-X-WR-CALNAME:alex-classes (made-up sample person)
+X-WR-CALNAME:alex-classes (sample person)
 BEGIN:VEVENT
 UID:alex-classes-1
 DTSTART:20261109T100000

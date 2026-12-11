@@ -1,7 +1,7 @@
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//CS062 sample//EN
-X-WR-CALNAME:sam (made-up sample person)
+X-WR-CALNAME:sam (sample person)
 BEGIN:VEVENT
 UID:sam-1
 DTSTART:20261109T090000
