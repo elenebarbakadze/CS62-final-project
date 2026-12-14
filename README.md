@@ -96,26 +96,30 @@ All dates are in November 2026. Recurring events are grouped by weekday.
 
 
 ## Example runs
+
+What would you like to do?
+1. Find a group meeting time
+2. Check who is free
+
 ### Check who is free
 
-
-Choice: 2
-Participants: Sam, John
-Person asking: John
-Date and time: 2026-11-10, 12:15–13:15
-Calendars: test/sam.ics, test/john.ics
-Count soft events as busy? false
+- Choice: 2
+- Participants: Sam, John
+- Person asking: John
+- Date and time: 2026-11-10, 12:15–13:15
+- Calendars: test/sam.ics, test/john.ics
+- Count soft events as busy? false
 
 People available from Nov 10, 2026 12:15 PM to Nov 10, 2026 1:15 PM:
 Aam
 
 ## Find a group meeting time
-Choice:1
-Participants: John, Sam, Alex
-Calendars: test/john.ics, test/sam.ics,
+- Choice:1
+- Participants: John, Sam, Alex
+- Calendars: test/john.ics, test/sam.ics,
            test/alex-classes.ics, test/alex-personal.ics
-Time frame:2026-11-09 - 2026-11-14
-Suggestions requested: 3
-Ask for input on how they like the suggested time (Yes, Maybe, No) from each user
-Final meeting time:
+- Time frame: 2026-11-09 - 2026-11-14
+- Suggestions requested: 3
+- Ask for input on how they like the suggested time (Yes, Maybe, No) from each user
+- Final meeting time:
 Sat, Nov 14 at 5:45 PM to Sat, Nov 14 at 6:30 PM
