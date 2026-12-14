@@ -11,7 +11,7 @@ A command-line Java program that reads participants' `.ics` calendars, finds mee
     - Finalize one best fit timeslot based on responses. 
 
 - Find another person who is free at a given time
-    - Load each persons' calender
+    - Load each persons' calendar
     - The program lists the other participants who are free for the whole window.
 
 
@@ -19,18 +19,18 @@ A command-line Java program that reads participants' `.ics` calendars, finds mee
 
 - `src/Main.java` — command-line interface and user prompts.
     - For scheduling a meeting returns:
-        "Final meeting time:" + timeslot
+        "Final meeting time:" + timeslot;
     - For whoIsFree returns:
-        "People available from: start to end "
+        "People available from:" start to end;
 - `src/Scheduler.java`— coordinates calendar data and availability checks.
-    - findGroupSlots checks possible meeting starts in 30-minute increments and keeps slots where everyone in the group is free.
+    - findGroupSlots checks possible meeting times and advances 30 minutes when the current time slot is busy.
     - Scores slots to favor evenings and weekends, then uses a binary min-heap to return the highest-ranked suggestions first.
     - whoIsFree checks other loaded participants for one specific start and end time.
 
 - `src/CalendarParser.java` — reads .ics files and turns calendar entries into Event objects.
     - Expands daily and weekly recurring events within the requested date range.
-    - Classifies events as soft based on keywords in their titles; other events are hard commitments.
-
+    - Classifies events as soft based on keywords like 'dinner', 'nap', 'lunch', in their titles. Soft commitments can be moved. Every other event is an unmovable hard commitments. 
+    
 - `src/Person.java` — stores one person's events and checks whether they’re free for a time window.
     - Sorts and merges overlapping busy events, then uses binary search to check for conflicts efficiently.
     - Keeps separate busy blocks for hard events and for all events, so soft commitments can be included or ignored.
@@ -45,10 +45,10 @@ A command-line Java program that reads participants' `.ics` calendars, finds mee
     - A yes response is worth 2 points, a maybe is worth 1 point, and a no is worth 0 points.
     - The slot with the highest response score is selected; ties keep the earliest slot in the suggestion list.
 
-Each class includes additional methods to improve funtionality
+Each class includes additional methods to improve functionality
 
 - `test/` — contains sample .ics calendar files for trying the program.
-    - 2 for Alex - personal and classess
+    - 2 for Alex - personal and classes
     - 1 for John
     - 1 for Sam
 
