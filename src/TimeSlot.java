@@ -1,4 +1,5 @@
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * A block of free time that could work for a hangout.
@@ -71,8 +72,9 @@ public class TimeSlot implements Comparable<TimeSlot> {
     }
 
     public String toString() {
-        return start + " to " + end + " (score " + score + ")";
+        DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern("EEE, MMM d 'at' h:mm a");
+        return start.format(formatter) + " to " + end.format(formatter);
     }
 
-    // then test
 }

@@ -20,7 +20,6 @@ public class Scheduler {
     // everyone is loaded
     private HashMap<String, Person> people;
     
-    // everyone's name to loop over everyone
    
     private ArrayList<String> names;
     
@@ -143,7 +142,7 @@ public class Scheduler {
     }
 
     // scores each slot with higher being better based on rules below
-    // arbitrary rules TODO: make more specific
+    // arbitrary rules
     private int score(TimeSlot slot) {
         int score = 0;
         // easier to hangout in the evening because no classes
@@ -165,8 +164,6 @@ public class Scheduler {
      * Lists everyone, except for the user itself, who is free for the 
      * entire duration.
      *
-     * TODO: use the friend graph (BFS) to only check friends and
-     * friends of friends, and rank closer friends first.
      *
      * @param me the person asking (not included)
      * @param start start of the window
@@ -179,7 +176,8 @@ public class Scheduler {
         ArrayList<String> free = new ArrayList<String>();
         for (int i = 0; i < names.size(); i++) {
             String name = names.get(i);
-            if (!name.equals(me) && people.get(name).isFree(start, end, softIsBusy)) {
+            if (!name.equals(me) && people.get(name) != null &&
+                    people.get(name).isFree(start, end, softIsBusy)) {
                 free.add(name);
             }
         }
