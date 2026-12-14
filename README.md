@@ -111,7 +111,8 @@ What would you like to do?
 - Time frame: 2026-11-09 - 2026-11-14
 - Suggestions requested: 3
 - Ask for input on how they like the suggested time (Yes, Maybe, No) from each user
-- Final meeting time:
+
+Final meeting time:
 Sat, Nov 14 at 5:45 PM to Sat, Nov 14 at 6:30 PM
 
 
