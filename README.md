@@ -17,12 +17,12 @@ A command-line Java program that reads participants' `.ics` calendars, finds mee
 
 ## Project structure
 
-- `Main.java` — command-line interface and user prompts.
+- `src/Main.java` — command-line interface and user prompts.
     - For scheduling a meeting returns:
         "Final meeting time:" + timeslot
     - For whoIsFree returns:
         "People available from: start to end "
-- `Scheduler.java`— coordinates calendar data and availability checks.
+- `src/Scheduler.java`— coordinates calendar data and availability checks.
     - findGroupSlots checks possible meeting starts in 30-minute increments and keeps slots where everyone in the group is free.
     - Scores slots to favor evenings and weekends, then uses a binary min-heap to return the highest-ranked suggestions first.
     - whoIsFree checks other loaded participants for one specific start and end time.
@@ -45,8 +45,10 @@ A command-line Java program that reads participants' `.ics` calendars, finds mee
     - A yes response is worth 2 points, a maybe is worth 1 point, and a no is worth 0 points.
     - The slot with the highest response score is selected; ties keep the earliest slot in the suggestion list.
 
+Each class includes additional methods to improve funtionality
+
 - `test/` — contains sample .ics calendar files for trying the program.
-    - 2 for Alex - personal and classes
+    - 2 for Alex - personal and classess
     - 1 for John
     - 1 for Sam
 
@@ -101,20 +103,8 @@ What would you like to do?
 1. Find a group meeting time
 2. Check who is free
 
-### Check who is free
-
-- Choice: 2
-- Participants: Sam, John
-- Person asking: John
-- Date and time: 2026-11-10, 12:15–13:15
-- Calendars: test/sam.ics, test/john.ics
-- Count soft events as busy? false
-
-People available from Nov 10, 2026 12:15 PM to Nov 10, 2026 1:15 PM:
-Aam
-
 ## Find a group meeting time
-- Choice:1
+- Choice: 1
 - Participants: John, Sam, Alex
 - Calendars: test/john.ics, test/sam.ics,
            test/alex-classes.ics, test/alex-personal.ics
@@ -123,3 +113,16 @@ Aam
 - Ask for input on how they like the suggested time (Yes, Maybe, No) from each user
 - Final meeting time:
 Sat, Nov 14 at 5:45 PM to Sat, Nov 14 at 6:30 PM
+
+
+## Check who is free
+- Choice: 2
+- Participants: Sam, John
+- Person asking: John
+- Date and time: 2026-11-10, 12:15–13:15
+- Calendars: test/sam.ics, test/john.ics
+- Count soft events as busy? false
+
+People available from Nov 10, 2026 12:15 PM to Nov 10, 2026 1:15 PM:
+Sam
+
